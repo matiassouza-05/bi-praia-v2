@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 
 const MapView = dynamic(() => import("./MapView"), {
   ssr: false,
-  loading: () => <div style={{ height: 300 }} className="rounded-2xl bg-paper animate-pulse" />,
+  loading: () => <div style={{ height: 420 }} className="rounded-[14px] bg-mist" />,
 });
 
 export default function MapClient(props) {

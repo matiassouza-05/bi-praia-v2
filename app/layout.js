@@ -1,22 +1,21 @@
 import "./globals.css";
+import { Gabarito, Figtree } from "next/font/google";
 import SiteHeader from "../components/SiteHeader";
+
+const disp = Gabarito({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-disp" });
+const body = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-body" });
 
 export const metadata = {
   title: "Vamo pra Praia",
-  description: "BI da viagem à praia — Guarujá",
+  description: "BI da viagem à praia, no Guarujá",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-BR">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" />
-      </head>
-      <body className="font-body">
+    <html lang="pt-BR" className={`${disp.variable} ${body.variable}`}>
+      <body className="relative font-body text-base leading-normal">
         <SiteHeader />
-        <main className="max-w-5xl mx-auto px-4 py-6">{children}</main>
+        {children}
       </body>
     </html>
   );
