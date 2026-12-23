@@ -2,7 +2,7 @@ import { supabase } from "../../lib/supabase";
 import { lista, nCarros } from "../../lib/format";
 import { Topo } from "../../components/Praia";
 import { cargaDe } from "../../lib/carros";
-import Carro from "../../components/Carro";
+import { CarroBancos, CarroDeLado } from "../../components/Carro";
 
 export const revalidate = 0;
 
@@ -27,11 +27,12 @@ export default async function Page() {
             const cg = cargaDe((carga || []).filter((c) => c.veiculo_id === v.id));
             return (
               <section key={v.id}>
-                <Carro nome={v.nome} passageiros={ps} />
+                <div className="flex h-[150px] items-end"><CarroDeLado nome={v.nome} /></div>
                 <div className="mt-5 flex items-baseline justify-between gap-4" style={{ maxWidth: 400 }}>
                   <h2 className="h2">{v.nome}</h2>
                   <span>{ps.length} de {v.lugares || 5} lugares</span>
                 </div>
+                <CarroBancos nome={v.nome} passageiros={ps} className="mt-4" />
                 {ps.length > 0
                   ? <ul className="mt-3 flex flex-wrap gap-2">{ps.map((p) => <li key={p.id} className="rounded-[10px] bg-white px-3.5 py-2 font-semibold">{p.nome}</li>)}</ul>
                   : <p className="mt-3">Passageiros a definir.</p>}

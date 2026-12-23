@@ -2,7 +2,7 @@ import { supabase } from "../lib/supabase";
 import { lista, nCarros } from "../lib/format";
 import VisaoGeral from "../components/VisaoGeral";
 import { cargaDe } from "../lib/carros";
-import Carro from "../components/Carro";
+import { CarroDeLado } from "../components/Carro";
 
 export const revalidate = 0;
 
@@ -38,7 +38,7 @@ export default async function Home() {
       <VisaoGeral
         cats={Object.values(porCat).sort((a, b) => b.valor - a.valor)}
         casa={custo("Casa")} gasolina={custo("Gasolina")}
-        pessoas={params?.pessoas ?? 11} dias={params?.dias ?? 3} />
+        pessoas={params?.pessoas ?? 10} dias={params?.dias ?? 3} />
 
       <section className="bg-mist">
         <div className="wrap py-14">
@@ -63,8 +63,8 @@ export default async function Home() {
               const ps = (pass ?? []).filter((p) => p.veiculo_id === v.id);
               const cg = cargaDe((carga ?? []).filter((c) => c.veiculo_id === v.id));
               return (
-                <div key={v.id} className="flex flex-col gap-2">
-                  <Carro nome={v.nome} passageiros={ps} className="mb-2" />
+                <div key={v.id} className="flex flex-col justify-end gap-2">
+                  <CarroDeLado nome={v.nome} className="mb-2" />
                   <h3 className="font-disp text-2xl font-bold">{v.nome}</h3>
                   <p>{ps.length ? lista(ps.map((p) => p.nome)) : "Passageiros a definir"}</p>
                   {cg.length > 0 && <p>Leva {lista(cg)}</p>}

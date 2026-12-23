@@ -35,7 +35,7 @@ export default async function Page() {
     ["Chegada", "Por volta de 20h30, no Guarujá"],
     ["Distância", "Cerca de 140 km, 2h30 de estrada"],
     ["Volta", "Domingo às 16h, em casa por volta de 18h30"],
-    ["Transporte", `${nCarros(veic?.length ?? 0)} para ${params?.pessoas ?? 11} pessoas`],
+    ["Transporte", `${nCarros(veic?.length ?? 0)} para ${params?.pessoas ?? 10} pessoas`],
   ];
 
   return (

@@ -1,4 +1,6 @@
 // Desenhos da praia vista de cima. Tudo parte da mesma ideia: luz vindo do alto à esquerda, sombra para baixo à direita.
+import { CarroCima } from "./Carro";
+
 const S = "#b98f55";
 
 export function GuardaSol({ x = 0, y = 0, r = 60, cor = "#f0563d" }) {
@@ -143,7 +145,7 @@ function Estrada() {
       <path d="M-110 200C-110 60 -80 -10 0 -10S70 -120 260 -120" fill="none" stroke={S} strokeWidth="62" opacity=".35" transform="translate(5 7)" />
       <path d="M-110 200C-110 60 -80 -10 0 -10S70 -120 260 -120" fill="none" stroke="#31525a" strokeWidth="58" />
       <path d="M-110 200C-110 60 -80 -10 0 -10S70 -120 260 -120" fill="none" stroke="#ffc83d" strokeWidth="4" strokeDasharray="18 14" />
-      <g transform="translate(-85 42) rotate(-63) scale(.34) translate(-118 -50)"><CarroCorpo cor="#f0563d" vidro="#7a2417" L={236} /></g>
+      <g transform="translate(-85 42) rotate(-63) scale(.2) translate(-180 -82)"><CarroCima nome="Up" /></g>
     </g>
   );
 }
@@ -178,8 +180,8 @@ function Chapeu() {
 function Estacionados() {
   return (
     <g>
-      <g transform="translate(-120 -92) scale(.86)"><CarroCorpo cor="#f0563d" vidro="#7a2417" L={236} /></g>
-      <g transform="translate(-70 12) scale(.86)"><CarroCorpo cor="#0a6c78" vidro="#04343b" L={246} /></g>
+      <g transform="translate(-122 -102) scale(.55)"><CarroCima nome="Up" /></g>
+      <g transform="translate(-76 10) scale(.55)"><CarroCima nome="New Fiesta" /></g>
     </g>
   );
 }
@@ -201,20 +203,5 @@ export function Topo({ cena, titulo, children }) {
         <p className="mt-3 max-w-[440px] text-lg md:max-w-[340px] lg:max-w-[440px]">{children}</p>
       </div>
     </div>
-  );
-}
-
-// Carro visto de cima, frente para a direita
-export function CarroCorpo({ cor, vidro, L, children }) {
-  return (
-    <>
-      <rect x="10" y="14" width={L - 14} height="86" rx="28" fill={S} opacity=".4" />
-      <g fill="#17343a">{[3, 87].flatMap((y) => [38, L - 74].map((x) => <rect key={x + "-" + y} x={x} y={y} width="32" height="10" rx="4" />))}</g>
-      <rect x="4" y="8" width={L - 12} height="84" rx="28" fill={cor} />
-      <path d={`M${L - 86} 20Q${L - 58} 50 ${L - 86} 80L${L - 104} 74Q${L - 92} 50 ${L - 104} 26Z`} fill={vidro} />
-      <path d="M34 24Q22 50 34 76L48 72Q42 50 48 28Z" fill={vidro} />
-      {children || <rect x="58" y="24" width={L - 172} height="52" rx="10" fill="#fff" opacity=".22" />}
-      <rect x={L - 22} y="20" width="9" height="16" rx="4" fill="#fff3c4" /><rect x={L - 22} y="64" width="9" height="16" rx="4" fill="#fff3c4" />
-    </>
   );
 }

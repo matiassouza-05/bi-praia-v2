@@ -15,7 +15,7 @@ export default async function Page() {
       <Topo cena="churrasco" titulo="Quanta carne levar">
         Escolha os gramas por pessoa e veja o peso e o custo na hora.
       </Topo>
-      <ChurrascoView cuts={cuts || []} precoCarne={Number(carne?.preco_unit ?? 60)} pessoas={params?.pessoas ?? 11} churrascos={params?.churrascos ?? 2} />
+      <ChurrascoView cuts={cuts || []} precoCarne={Number(carne?.preco_unit ?? 60)} pessoas={params?.pessoas ?? 10} churrascos={params?.churrascos ?? 2} />
     </main>
   );
 }
