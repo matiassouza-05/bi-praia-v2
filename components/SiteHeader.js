@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -14,26 +15,25 @@ const TABS = [
 
 export default function SiteHeader() {
   const p = usePathname();
+  const nav = useRef(null);
+
+  // no celular o menu rola de lado: deixa a tela atual à vista
+  useEffect(() => {
+    const n = nav.current, a = n?.querySelector("[aria-current]");
+    if (a) n.scrollLeft = a.offsetLeft - n.offsetLeft - 24;
+  }, [p]);
+
   return (
-    <header className="sticky top-0 z-20 bg-white border-b border-line">
-      <div className="max-w-5xl mx-auto px-4">
-        <div className="flex items-center gap-3 py-3">
-          <div className="w-9 h-9 rounded-xl shrink-0" style={{ background: "linear-gradient(140deg,#1f6feb,#ffc23d)" }} />
-          <div>
-            <div className="font-disp font-bold leading-none">Vamo pra Praia</div>
-            <div className="text-xs text-muted">Guarujá · 11 pessoas · 3 dias</div>
-          </div>
-        </div>
-        <nav className="flex gap-1 overflow-x-auto pb-2" style={{ scrollbarWidth: "none" }}>
-          {TABS.map(([href, label]) => {
-            const active = p === href;
-            return (
-              <Link key={href} href={href}
-                className={"shrink-0 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap " + (active ? "bg-ink text-white" : "text-muted hover:bg-paper")}>
-                {label}
-              </Link>
-            );
-          })}
+    <header className="absolute inset-x-0 top-0 z-20">
+      <div className="wrap flex flex-col gap-3 pt-5 md:flex-row md:items-center md:gap-7">
+        <Link href="/" className="shrink-0 whitespace-nowrap font-disp text-2xl font-extrabold text-white">Vamo pra Praia</Link>
+        <nav ref={nav} aria-label="Telas" className="flex min-w-0 max-w-full gap-1 self-start overflow-x-auto rounded-[14px] bg-ink p-1" style={{ scrollbarWidth: "none" }}>
+          {TABS.map(([href, label]) => (
+            <Link key={href} href={href} aria-current={p === href ? "page" : undefined}
+              className={"flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-[10px] px-3.5 font-semibold text-white " + (p === href ? "bg-sea" : "hover:bg-deep")}>
+              {label}
+            </Link>
+          ))}
         </nav>
       </div>
     </header>

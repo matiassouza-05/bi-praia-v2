@@ -1,87 +1,92 @@
 "use client";
 import { useState } from "react";
+import { Sun, CloudSun, CloudFog, CloudRain, CloudLightning } from "@phosphor-icons/react";
 
 function desc(c) {
-  if (c === 0) return ["Céu limpo", "#f3a24b"];
-  if (c <= 3) return ["Sol com nuvens", "#f3a24b"];
-  if (c <= 48) return ["Névoa", "#9aa5a3"];
-  if (c <= 67) return ["Chuva", "#2f8fd6"];
-  if (c <= 77) return ["Neve", "#7fc1e8"];
-  if (c <= 82) return ["Pancadas de chuva", "#2f8fd6"];
-  return ["Tempestade", "#6a5acd"];
+  if (c === 0) return ["Céu limpo", Sun];
+  if (c <= 3) return ["Sol com nuvens", CloudSun];
+  if (c <= 48) return ["Névoa", CloudFog];
+  if (c <= 67) return ["Chuva", CloudRain];
+  if (c <= 82) return ["Pancadas de chuva", CloudRain];
+  return ["Tempestade", CloudLightning];
 }
 
-function Curve({ hours }) {
+// Curva da temperatura, com a chance de chuva escrita embaixo de cada hora
+function Curva({ hours }) {
   if (!hours || hours.length < 2) return null;
-  const W = 280, H = 96, pad = 20;
   const ts = hours.map((h) => h.t);
-  const mn = Math.min(...ts) - 1, mx = Math.max(...ts) + 1;
-  const xs = (i) => pad + i * (W - 2 * pad) / (hours.length - 1);
-  const ys = (t) => H - pad - (t - mn) / (mx - mn || 1) * (H - 2 * pad);
-  const pts = hours.map((h, i) => [xs(i), ys(h.t)]);
-  const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
-  const area = `M${pts[0][0].toFixed(1)} ${H - pad} ` + pts.map((p) => "L" + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ") + ` L${pts[pts.length - 1][0].toFixed(1)} ${H - pad} Z`;
+  const mn = Math.min(...ts), mx = Math.max(...ts), n = hours.length;
+  const x = (i) => ((i + 0.5) / n) * 100;
+  const y = (t) => 78 - ((t - mn) / (mx - mn || 1)) * 46;
+  const pts = hours.map((h, i) => `${x(i)},${y(h.t)}`);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
-      <path d={area} fill="#0fb5a6" opacity="0.15" />
-      <path d={line} fill="none" stroke="#0fb5a6" strokeWidth="2" strokeLinejoin="round" />
-      {pts.map((p, i) => (
-        <g key={i}>
-          <circle cx={p[0]} cy={p[1]} r="2.6" fill="#0fb5a6" />
-          <text x={p[0]} y={p[1] - 6} fontSize="8" textAnchor="middle" fill="#60716f">{hours[i].t}°</text>
-          <text x={p[0]} y={H - 4} fontSize="7.5" textAnchor="middle" fill="#60716f">{hours[i].h}</text>
-        </g>
-      ))}
-    </svg>
+    <div>
+      <div className="relative h-[180px]">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 h-full w-full">
+          <polygon points={`${x(0)},100 ${pts.join(" ")} ${x(n - 1)},100`} fill="#7fd6cb" opacity=".45" />
+          <polyline points={pts.join(" ")} fill="none" stroke="#0a6c78" strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        </svg>
+        {hours.map((h, i) => (
+          <div key={h.h} className="absolute -translate-x-1/2" style={{ left: x(i) + "%", top: y(h.t) + "%" }}>
+            <span className="absolute -left-1.5 -top-1.5 h-3 w-3 rounded-full border-2 border-white bg-sea" />
+            <span className="num absolute -top-9 left-0 -translate-x-1/2 text-lg">{h.t}°</span>
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 grid text-center" style={{ gridTemplateColumns: `repeat(${n},1fr)` }}>
+        {hours.map((h) => <div key={h.h}><div className="font-semibold">{h.h}</div><div className="text-sm text-muted">{h.r}%</div></div>)}
+      </div>
+      <p className="mt-2 text-sm text-muted">Abaixo de cada hora, a chance de chuva.</p>
+    </div>
   );
 }
 
 export default function TempoView({ days }) {
   const [i, setI] = useState(0);
   if (!days || days.length === 0)
-    return <p className="text-muted">Não consegui carregar a previsão agora. Tente recarregar a página.</p>;
+    return <p className="wrap py-14 text-lg">Não deu para carregar a previsão agora. Recarregue a página em alguns minutos.</p>;
   const d = days[i];
-  const [dtext, dcolor] = desc(d.code);
-  const metrics = [
-    ["Precipitação", `${d.precip} mm · ${d.rain}%`],
-    ["Vento", `~${d.wind} km/h`],
+  const [texto, Icone] = desc(d.code);
+  const dados = [
+    ["Mínima e máxima", `${d.tmin}° e ${d.tmax}°`],
+    ["Chuva", `${d.rain}%, ${Number(d.precip).toLocaleString("pt-BR")} mm`],
+    ["Vento", `${d.wind} km/h`],
     ["Índice UV", d.uv],
-    ["Mín / Máx", `${d.tmin}° / ${d.tmax}°`],
   ];
   return (
-    <>
-      <div className="flex gap-2 flex-wrap mb-4">
-        {days.map((x, k) => (
-          <button key={k} onClick={() => setI(k)}
-            className={"rounded-full px-4 py-2 text-sm font-semibold border " + (k === i ? "bg-teal text-white border-teal" : "bg-white text-muted border-line")}>
-            {x.label} {x.date.slice(8, 10)}/{x.date.slice(5, 7)}
-          </button>
-        ))}
+    <section className="wrap py-12">
+      <div role="group" aria-label="Dia" className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+        {days.map((x, k) => {
+          const Ic = desc(x.code)[1];
+          return (
+            <button key={x.date} type="button" aria-pressed={k === i} onClick={() => setI(k)}
+              className={"flex flex-col items-center gap-1 rounded-[14px] px-1 py-3 " + (k === i ? "bg-ink text-white" : "bg-mist hover:bg-foam")}>
+              <span className="font-semibold">{x.label} {x.date.slice(8, 10)}</span>
+              <Ic size={28} weight="fill" aria-hidden="true" />
+              <span className="num text-lg">{x.tmax}°</span>
+            </button>
+          );
+        })}
       </div>
-      <div className="rounded-2xl bg-white border border-line p-5">
-        <div className="flex items-center gap-4 flex-wrap">
-          <div className="w-4 h-4 rounded-full" style={{ background: dcolor }} />
-          <div className="font-disp text-4xl">{d.tmax}°</div>
-          <div className="text-muted">{dtext}</div>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
-          {metrics.map(([k, v], j) => (
-            <div key={j} className="rounded-xl bg-paper p-3">
-              <div className="text-xs text-muted font-semibold">{k}</div>
-              <div className="font-disp text-lg tabular-nums">{v}</div>
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+        <div>
+          <div className="flex items-center gap-5">
+            <Icone size={84} weight="fill" aria-hidden="true" className="text-sea" />
+            <div>
+              <div className="num text-[64px] leading-none">{d.tmax}°</div>
+              <div className="text-lg font-semibold">{texto}</div>
             </div>
-          ))}
-        </div>
-        {d.hours.length > 0 && (
-          <div className="mt-4">
-            <div className="text-xs text-muted font-semibold mb-1">Temperatura ao longo do dia</div>
-            <Curve hours={d.hours} />
           </div>
-        )}
+          <dl className="mt-7 grid grid-cols-2 gap-5">
+            {dados.map(([k, v]) => <div key={k}><dt className="text-muted">{k}</dt><dd className="num text-[22px]">{v}</dd></div>)}
+          </dl>
+        </div>
+        <div>
+          <h2 className="h2 mb-3">Ao longo do dia</h2>
+          <Curva hours={d.hours} />
+        </div>
       </div>
-      <div className="mt-3 rounded-xl bg-paper border border-line p-3 text-sm text-muted">
-        Dados reais da Open-Meteo para Guarujá (−23.99, −46.26).
-      </div>
-    </>
+      <p className="mt-8 text-sm text-muted">Fonte: Open-Meteo.</p>
+    </section>
   );
 }

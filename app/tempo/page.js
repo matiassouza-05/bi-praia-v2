@@ -1,4 +1,5 @@
 import TempoView from "../../components/TempoView";
+import { Topo } from "../../components/Praia";
 
 export const revalidate = 1800;
 const WD = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -44,22 +45,23 @@ export default async function Page() {
     });
   }
   return (
-    <>
-      <h1 className="font-disp text-2xl font-bold mb-1">Clima em Guarujá</h1>
-      <p className="text-muted mb-4">Previsão hora a hora (dados reais, atualizados automaticamente).</p>
+    <main>
+      <Topo cena="tempo" titulo="Tempo no Guarujá">
+        Previsão dos próximos {days.length || 7} dias, atualizada a cada 30 minutos.
+      </Topo>
       <TempoView days={days} />
-      <div className="rounded-2xl bg-white border border-line p-5 mt-4">
-        <h2 className="font-disp font-semibold mb-3">Onde é — Praia de Pernambuco, Guarujá</h2>
-        <iframe
-          title="Mapa da Praia de Pernambuco, Guarujá"
-          src="https://www.google.com/maps?q=-23.9986,-46.2187&z=14&output=embed"
-          width="100%"
-          height="320"
-          style={{ border: 0, borderRadius: 16 }}
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-        />
-      </div>
-    </>
+      <section className="bg-sand">
+        <div className="wrap pb-16 pt-14">
+          <h2 className="h2 mb-5">Praia de Pernambuco, Guarujá</h2>
+          <iframe
+            title="Mapa da Praia de Pernambuco, Guarujá"
+            src="https://www.google.com/maps?q=-23.9986,-46.2187&z=14&output=embed"
+            className="block h-[360px] w-full rounded-[14px] border-0 bg-mist"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
+      </section>
+    </main>
   );
 }

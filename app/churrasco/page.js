@@ -1,5 +1,6 @@
 import { supabase } from "../../lib/supabase";
 import ChurrascoView from "../../components/ChurrascoView";
+import { Topo } from "../../components/Praia";
 
 export const revalidate = 0;
 
@@ -10,10 +11,11 @@ export default async function Page() {
     supabase.from("parametros").select("*").maybeSingle(),
   ]);
   return (
-    <>
-      <h1 className="font-disp text-2xl font-bold mb-1">Carne &amp; cortes</h1>
-      <p className="text-muted mb-4">Simule o quanto de carne por pessoa e veja kg e custo na hora.</p>
-      <ChurrascoView cuts={cuts || []} precoCarne={Number(carne?.preco_unit ?? 60)} pessoas={params?.pessoas ?? 11} churrascos={params?.churrascos ?? 2} />
-    </>
+    <main>
+      <Topo cena="churrasco" titulo="Quanta carne levar">
+        Escolha os gramas por pessoa e veja o peso e o custo na hora.
+      </Topo>
+      <ChurrascoView cuts={cuts || []} precoCarne={Number(carne?.preco_unit ?? 60)} pessoas={params?.pessoas ?? 10} churrascos={params?.churrascos ?? 2} />
+    </main>
   );
 }

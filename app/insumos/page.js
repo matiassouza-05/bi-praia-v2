@@ -1,15 +1,17 @@
 import { supabase } from "../../lib/supabase";
 import InsumosView from "../../components/InsumosView";
+import { Topo } from "../../components/Praia";
 
 export const revalidate = 0;
 
 export default async function Page() {
-  const { data } = await supabase.from("compras").select("item,categoria,unidade,preco_unit").order("ordem");
+  const { data } = await supabase.from("compras").select("id,item,categoria,unidade,preco_unit").order("ordem");
   return (
-    <>
-      <h1 className="font-disp text-2xl font-bold mb-1">Catálogo de preços</h1>
-      <p className="text-muted mb-4">A lista-mestre. Pesquise um item; o preço vem do Supabase.</p>
-      <InsumosView rows={data || []} />
-    </>
+    <main>
+      <Topo cena="insumos" titulo="Preço de cada item">
+        Procure um item ou filtre por categoria.
+      </Topo>
+      <div className="wrap py-12"><InsumosView rows={data || []} /></div>
+    </main>
   );
 }
